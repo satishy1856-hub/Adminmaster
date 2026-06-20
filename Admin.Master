@@ -1,0 +1,551 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Admin.master.cs" Inherits="HRMS.Admin" %>
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pulse360 - <asp:ContentPlaceHolder ID="TitleContent" runat="server" /></title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
+    <asp:ContentPlaceHolder ID="head" runat="server" />
+    <style>
+        
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; font-family: 'Inter', sans-serif; font-size: 14px; background: #f0f2f5; color: #333; }
+
+        .top-navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 52px;
+            background: #ffffff;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+
+        
+        .navbar-logo {
+            width: 230px;
+            min-width: 230px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            border-right: 1px solid #e8e8e8;
+            height: 100%;
+        }
+        .navbar-logo .logo-box {
+            background: linear-gradient(135deg, #fff5ee 0%, #ffe8d6 100%);
+            border-radius: 8px;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .navbar-logo .logo-icon {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #e65c00, #ff8c00);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .navbar-logo .logo-text {
+            font-size: 17px;
+            font-weight: 700;
+            color: #e65c00;
+            letter-spacing: 0.3px;
+        }
+        .navbar-logo .logo-text span {
+            color: #ff8c00;
+        }
+
+        
+        .sidebar-toggle {
+            width: 44px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #666;
+            font-size: 16px;
+            border: none;
+            background: none;
+            transition: background 0.2s;
+        }
+        .sidebar-toggle:hover { background: #fff5ee; color: #e65c00; }
+
+        
+        .navbar-search {
+            flex: 1;
+            max-width: 360px;
+            margin: 0 16px;
+            position: relative;
+        }
+        .navbar-search input {
+            width: 100%;
+            height: 34px;
+            border: 1px solid #dce0e6;
+            border-radius: 20px;
+            padding: 0 14px 0 36px;
+            font-size: 13px;
+            background: #f7f8fa;
+            color: #444;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .navbar-search input:focus { border-color: #e65c00; background: #fff; }
+        .navbar-search input::placeholder { color: #aaa; }
+        .navbar-search .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+            font-size: 13px;
+        }
+        .navbar-search .search-shortcut {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 10px;
+            color: #bbb;
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        
+        .navbar-actions {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding-right: 16px;
+        }
+        .nav-action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #666;
+            font-size: 15px;
+            border: none;
+            background: none;
+            position: relative;
+            transition: background 0.2s, color 0.2s;
+        }
+        .nav-action-btn:hover { background: #fff5ee; color: #e65c00; }
+        .nav-action-btn .badge {
+            position: absolute;
+            top: 4px; right: 4px;
+            width: 8px; height: 8px;
+            background: #e53935;
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+        .nav-divider { width: 1px; height: 28px; background: #e0e0e0; margin: 0 6px; }
+        .user-avatar {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e65c00, #ff8c00);
+            color: #fff;
+            font-weight: 600;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2px solid #ffe0c0;
+        }
+
+        
+        .sidebar {
+            position: fixed;
+            top: 52px; left: 0; bottom: 0;
+            width: 230px;
+            background: #ffffff;
+            border-right: 1px solid #e0e0e0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 900;
+            transition: width 0.25s ease;
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+        .sidebar.collapsed { width: 56px; }
+
+        
+        .sidebar-section-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #aab;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            padding: 16px 16px 6px;
+        }
+        .sidebar.collapsed .sidebar-section-label { display: none; }
+
+      
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            height: 40px;
+            cursor: pointer;
+            color: #555;
+            text-decoration: none;
+            position: relative;
+            transition: background 0.15s, color 0.15s;
+            border-left: 3px solid transparent;
+            user-select: none;
+        }
+        .nav-item:hover { background: #fff5ee; color: #e65c00; }
+        .nav-item.active {
+            background: #fff0e0;
+            color: #e65c00;
+            border-left-color: #e65c00;
+            font-weight: 600;
+        }
+        .nav-item .nav-icon {
+            width: 28px;
+            min-width: 28px;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: inherit;
+        }
+        .nav-item .nav-label {
+            flex: 1;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            margin-left: 6px;
+        }
+        .sidebar.collapsed .nav-label { display: none; }
+        .nav-item .nav-arrow {
+            font-size: 11px;
+            color: #bbb;
+            transition: transform 0.2s;
+        }
+        .nav-item.open .nav-arrow { transform: rotate(180deg); }
+        .nav-item .hot-badge {
+            background: #e53935;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 8px;
+            margin-left: 6px;
+        }
+        .sidebar.collapsed .hot-badge { display: none; }
+
+        
+        .nav-submenu {
+            background: #f9fafc;
+            border-left: 2px solid #ffd0a0;
+            margin-left: 38px;
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.25s ease;
+        }
+        .nav-submenu.open { max-height: 300px; }
+        .sidebar.collapsed .nav-submenu { display: none; }
+        .nav-submenu a {
+            display: block;
+            padding: 8px 14px;
+            font-size: 12.5px;
+            color: #666;
+            text-decoration: none;
+            transition: color 0.15s, background 0.15s;
+        }
+        .nav-submenu a:hover { color: #e65c00; background: #fff5ee; }
+        .nav-submenu a.active { color: #e65c00; font-weight: 600; }
+
+        
+        .main-wrapper {
+            margin-top: 52px;
+            margin-left: 230px;
+            min-height: calc(100vh - 52px);
+            padding: 20px;
+            transition: margin-left 0.25s ease;
+            background: #f0f2f5;
+        }
+        .main-wrapper.sidebar-collapsed { margin-left: 56px; }
+
+        
+        .sidebar.collapsed .nav-item:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 56px;
+            background: #222;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 999;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    
+    <nav class="top-navbar">
+        
+        <div class="navbar-logo">
+            <a href="/Dashboard" class="logo-box">
+                
+                <div class="logo-text">Pulse<span>360</span></div>
+            </a>
+        </div>
+
+        
+        <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Menu">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        
+        <div class="navbar-search">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" placeholder="Search in Pulse360..." id="globalSearch" />
+            <span class="search-shortcut">CTRL+/</span>
+        </div>
+
+        
+        <div class="navbar-actions">
+           
+            
+            <button class="nav-action-btn" title="Notifications">
+                <i class="fas fa-bell"></i>
+                <span class="badge"></span>
+            </button>
+            
+            <button class="nav-action-btn" title="Settings">
+                <i class="fas fa-cog"></i>
+            </button>
+            <div class="nav-divider"></div>
+            <div class="user-avatar" title="Profile">Sy</div>
+        </div>
+    </nav>
+
+    
+    <aside class="sidebar" id="mainSidebar">
+        <div class="sidebar-section-label">MAIN MENU</div>
+
+        
+        <div class="nav-item active" onclick="toggleSubmenu('submenu-dashboard', this)" data-tooltip="Dashboard">
+            <span class="nav-icon"><i class="fas fa-home"></i></span>
+            <span class="nav-label">Dashboard</span>
+            <span class="hot-badge">Hot</span>
+            <i class="fas fa-chevron-down nav-arrow"></i>
+        </div>
+        <div class="nav-submenu" id="submenu-dashboard">
+            <a href="/Dashboard">Main Dashboard</a>
+            <a href="/Dashboard/HR">HR Dashboard</a>
+            <a href="/Dashboard/Payroll">Payroll Dashboard</a>
+        </div>
+
+       
+        <div class="nav-item" onclick="toggleSubmenu('submenu-employees', this)" data-tooltip="Employees">
+            <span class="nav-icon"><i class="fas fa-users"></i></span>
+            <span class="nav-label">Employees</span>
+            <i class="fas fa-chevron-down nav-arrow"></i>
+        </div>
+        <div class="nav-submenu" id="submenu-employees">
+            <a href="/Employees/List">All Employees</a>
+            <a href="/Employees/Add">Add Employee</a>
+            <a href="/Employees/Departments">Departments</a>
+            <a href="/Employees/Designations">Designations</a>
+        </div>
+
+        
+        <div class="nav-item" onclick="toggleSubmenu('submenu-events', this)" data-tooltip="Events">
+            <span class="nav-icon"><i class="fas fa-calendar-alt"></i></span>
+            <span class="nav-label">Events</span>
+            <i class="fas fa-chevron-down nav-arrow"></i>
+        </div>
+        <div class="nav-submenu" id="submenu-events">
+            <a href="/Events/List">All Events</a>
+            <a href="/Events/Add">Add Event</a>
+            <a href="/Events/Holiday">Holidays</a>
+        </div>
+
+        
+        <div class="nav-item" onclick="toggleSubmenu('submenu-training', this)" data-tooltip="Training">
+            <span class="nav-icon"><i class="fas fa-graduation-cap"></i></span>
+            <span class="nav-label">Training</span>
+            <i class="fas fa-chevron-down nav-arrow"></i>
+        </div>
+        <div class="nav-submenu" id="submenu-training">
+            <a href="/Training/List">Training List</a>
+            <a href="/Training/Add">Add Training</a>
+            <a href="/Training/Trainer">Trainers</a>
+        </div>
+
+        
+        <div class="nav-item" onclick="toggleSubmenu('submenu-performance', this)" data-tooltip="Performance &amp; Goal">
+            <span class="nav-icon"><i class="fas fa-chart-line"></i></span>
+            <span class="nav-label">Performance &amp; Goal</span>
+            <i class="fas fa-chevron-down nav-arrow"></i>
+        </div>
+        <div class="nav-submenu" id="submenu-performance">
+            <a href="/Performance/Appraisal">Appraisal</a>
+            <a href="/Performance/Goals">Goals</a>
+            <a href="/Performance/KPI">KPI</a>
+        </div>
+
+        
+        <div class="nav-item" onclick="toggleSubmenu('submenu-master', this)" data-tooltip="Master Documents">
+            <span class="nav-icon"><i class="fas fa-file-alt"></i></span>
+            <span class="nav-label">Master Documents</span>
+            <i class="fas fa-chevron-down nav-arrow"></i>
+        </div>
+        <div class="nav-submenu" id="submenu-master">
+            <a href="/MasterDocuments/List">Documents List</a>
+            <a href="/MasterDocuments/Add">Upload Document</a>
+        </div>
+
+        
+        <div class="nav-item" onclick="toggleSubmenu('submenu-documents', this)" data-tooltip="Documents">
+            <span class="nav-icon"><i class="fas fa-folder-open"></i></span>
+            <span class="nav-label">Documents</span>
+            <i class="fas fa-chevron-down nav-arrow"></i>
+        </div>
+        <div class="nav-submenu" id="submenu-documents">
+            <a href="/Documents/List">All Documents</a>
+            <a href="/Documents/Upload">Upload</a>
+        </div>
+
+        
+        <div class="nav-item" onclick="toggleSubmenu('submenu-projects', this)" data-tooltip="Projects">
+            <span class="nav-icon"><i class="fas fa-project-diagram"></i></span>
+            <span class="nav-label">Projects</span>
+            <i class="fas fa-chevron-down nav-arrow"></i>
+        </div>
+        <div class="nav-submenu" id="submenu-projects">
+            <a href="/Projects/List">All Projects</a>
+            <a href="/Projects/Add">Add Project</a>
+            <a href="/Projects/Tasks">Tasks</a>
+        </div>
+
+       
+        <div class="nav-item" onclick="toggleSubmenu('submenu-reports', this)" data-tooltip="Reports">
+            <span class="nav-icon"><i class="fas fa-chart-bar"></i></span>
+            <span class="nav-label">Reports</span>
+            <i class="fas fa-chevron-down nav-arrow"></i>
+        </div>
+        <div class="nav-submenu" id="submenu-reports">
+            <a href="/Reports/Employee">Employee Report</a>
+            <a href="/Reports/Attendance">Attendance Report</a>
+            <a href="/Reports/Payroll">Payroll Report</a>
+        </div>
+
+        
+        <div class="nav-item" onclick="toggleSubmenu('submenu-attendance', this)" data-tooltip="Attendance">
+            <span class="nav-icon"><i class="fas fa-fingerprint"></i></span>
+            <span class="nav-label">Attendance</span>
+            <i class="fas fa-chevron-down nav-arrow"></i>
+        </div>
+        <div class="nav-submenu" id="submenu-attendance">
+            <a href="/Attendance/Daily">Daily Attendance</a>
+            <a href="/Attendance/Monthly">Monthly</a>
+            <a href="/Attendance/Leave">Leave Management</a>
+        </div>
+
+        
+        <div class="nav-item" onclick="toggleSubmenu('submenu-payroll', this)" data-tooltip="Payroll">
+            <span class="nav-icon"><i class="fas fa-money-check-alt"></i></span>
+            <span class="nav-label">Payroll</span>
+            <i class="fas fa-chevron-down nav-arrow"></i>
+        </div>
+        <div class="nav-submenu" id="submenu-payroll">
+            <a href="/Payroll/Process">Process Payroll</a>
+            <a href="/Payroll/Salary">Salary Slip</a>
+            <a href="/Payroll/Settings">Payroll Settings</a>
+        </div>
+
+        
+        <a href="/Promotion" class="nav-item" data-tooltip="Promotion">
+            <span class="nav-icon"><i class="fas fa-arrow-up"></i></span>
+            <span class="nav-label">Promotion</span>
+        </a>
+
+      
+        <a href="/Resignation" class="nav-item" data-tooltip="Resignation">
+            <span class="nav-icon"><i class="fas fa-sign-out-alt"></i></span>
+            <span class="nav-label">Resignation</span>
+        </a>
+
+        
+        <a href="/Termination" class="nav-item" data-tooltip="Termination">
+            <span class="nav-icon"><i class="fas fa-user-times"></i></span>
+            <span class="nav-label">Termination</span>
+        </a>
+    </aside>
+
+    
+    <div class="main-wrapper" id="mainWrapper">
+        <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+    </div>
+
+    
+    <script>
+        var sidebarCollapsed = false;
+
+        function toggleSidebar() {
+            sidebarCollapsed = !sidebarCollapsed;
+            var sidebar = document.getElementById('mainSidebar');
+            var wrapper = document.getElementById('mainWrapper');
+            sidebar.classList.toggle('collapsed', sidebarCollapsed);
+            wrapper.classList.toggle('sidebar-collapsed', sidebarCollapsed);
+        }
+
+        function toggleSubmenu(id, el) {
+            var sub = document.getElementById(id);
+            var allSubmenus = document.querySelectorAll('.nav-submenu');
+            var allItems = document.querySelectorAll('.nav-item');
+
+            // Close all others
+            allSubmenus.forEach(function (s) {
+                if (s.id !== id) {
+                    s.classList.remove('open');
+                }
+            });
+            allItems.forEach(function (i) {
+                if (i !== el) i.classList.remove('open');
+            });
+
+            // Toggle current
+            sub.classList.toggle('open');
+            el.classList.toggle('open');
+        }
+
+        // Set active nav item based on current URL
+        document.addEventListener('DOMContentLoaded', function () {
+            var path = window.location.pathname.toLowerCase();
+            document.querySelectorAll('.nav-item').forEach(function (item) {
+                var href = item.getAttribute('href');
+                if (href && path.startsWith(href.toLowerCase())) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    </script>
+
+    <asp:ContentPlaceHolder ID="Body" runat="server" />
+</body>
+</html>
